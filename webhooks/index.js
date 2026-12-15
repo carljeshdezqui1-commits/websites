@@ -22,7 +22,7 @@ try {
     process.exit(1)
 }
 
-const { port, secret, sites, cf_email, cf_key, cf_zone_id } = config
+const { port, secret, sites, cf_api_token, cf_zone_id } = config
 
 if (!Number.isInteger(Number(port)) || Number(port) < 1 || Number(port) > 65535) {
     console.error('Invalid or missing webhook port in config.json')
@@ -169,7 +169,7 @@ async function buildVuePress(sourceDirectory) {
 
 async function purgeCloudflareCache(urls) {
     if (urls.length === 0) return
-    if (!cf_email || !cf_key || !cf_zone_id) {
+    if (!cf_api_token || !cf_zone_id) {
         throw new Error('Cloudflare credentials are missing from config.json')
     }
 
@@ -182,8 +182,7 @@ async function purgeCloudflareCache(urls) {
             json: true,
             timeout: CLOUDFLARE_TIMEOUT_MS,
             headers: {
-                'X-Auth-Email': cf_email,
-                'X-Auth-Key': cf_key
+                'Authorization': `Bearer ${cf_api_token}`
             }
         })
 
